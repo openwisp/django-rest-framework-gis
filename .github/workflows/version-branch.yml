@@ -11,7 +11,7 @@ permissions:
 jobs:
   version-branch:
     if: github.repository == 'openwisp/django-rest-framework-gis'
-    uses: openwisp/openwisp-actions/.github/workflows/reusable-version-branch.yml@61f8fad5c4f6b9b1cf47eb396c2e1c8392aed52f # 0.1.1
+    uses: openwisp/openwisp-actions/.github/workflows/reusable-version-branch.yml@d6cc603701fe96a84115b060d34e8844a969cc41 # 0.3.0
     with:
       module_name: rest_framework_gis
       client_id: ${{ vars.OPENWISP_BOT_CLIENT_ID }}
