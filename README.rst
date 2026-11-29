@@ -727,10 +727,11 @@ Running tests manually
 Please refer to the ``tox.ini`` file for reference/help in case you want to run
 tests manually / without tox.
 
-After installing the CI dependencies with ``./install-ci-deps.sh``, run
-``./runtests django_restframework_gis_tests.test_filters`` for a focused Django
-test module. Run ``./runtests`` for the coverage suite, with ``TOXENV`` set to
-select a tox environment.
+After installing the CI dependencies with ``./install-ci-deps.sh``, set
+``TOXENV`` to an environment from ``tox.ini`` that matches your Python version.
+Run ``python install-review-deps.py`` to install that environment's dependencies
+locally, then use ``./runtests django_restframework_gis_tests.test_filters`` for
+a focused Django test module. Run ``./runtests`` for the tox coverage suite.
 
 To run tests in docker use
 

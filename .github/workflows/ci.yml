@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   test:
-    name: Python==${{ matrix.env.python }} | ${{ matrix.env.TOXENV }}
+    name: Python==${{ matrix.python-version }} | ${{ matrix.tox-env }}
     runs-on: ubuntu-24.04
     env:
       AI_REVIEW_SYSTEM_DEPS: "true"
@@ -40,92 +40,86 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env:
-          # DRF 3.14
-          - python: "3.11"
-            TOXENV: py311-django42-djangorestframework314-djangofilter235
-          # DRF 3.15
-          - python: "3.11"
-            TOXENV: py311-django50-djangorestframework315
-          - python: "3.12"
-            TOXENV: py312-django50-djangorestframework315
-          - python: "3.13"
-            TOXENV: py313-django50-djangorestframework315
-          - python: "3.11"
-            TOXENV: py311-django51-djangorestframework315
-          - python: "3.12"
-            TOXENV: py312-django51-djangorestframework315
-          - python: "3.13"
-            TOXENV: py313-django51-djangorestframework315
-          - python: "3.11"
-            TOXENV: py311-django52-djangorestframework315
-          - python: "3.12"
-            TOXENV: py312-django52-djangorestframework315
-          - python: "3.13"
-            TOXENV: py313-django52-djangorestframework315
-          # DRF 3.16
-          - python: "3.11"
-            TOXENV: py311-django50-djangorestframework316
-          - python: "3.12"
-            TOXENV: py312-django50-djangorestframework316
-          - python: "3.13"
-            TOXENV: py313-django50-djangorestframework316
-          - python: "3.11"
-            TOXENV: py311-django51-djangorestframework316
-          - python: "3.12"
-            TOXENV: py312-django51-djangorestframework316
-          - python: "3.13"
-            TOXENV: py313-django51-djangorestframework316
-          - python: "3.11"
-            TOXENV: py311-django52-djangorestframework316
-          - python: "3.12"
-            TOXENV: py312-django52-djangorestframework316
-          - python: "3.13"
-            TOXENV: py313-django52-djangorestframework316
-          # DRF 3.17
-          - python: "3.11"
-            TOXENV: py311-django50-djangorestframework317
-          - python: "3.12"
-            TOXENV: py312-django50-djangorestframework317
-          - python: "3.13"
-            TOXENV: py313-django50-djangorestframework317
-          - python: "3.11"
-            TOXENV: py311-django51-djangorestframework317-djangofilter251
-          - python: "3.12"
-            TOXENV: py312-django51-djangorestframework317
-          - python: "3.13"
-            TOXENV: py313-django51-djangorestframework317
-          - python: "3.11"
-            TOXENV: py311-django52-djangorestframework317
-          - python: "3.12"
-            TOXENV: py312-django52-djangorestframework317
-          - python: "3.13"
-            TOXENV: py313-django52-djangorestframework317
-          - python: "3.12"
-            TOXENV: py312-django60-djangorestframework317
-          - python: "3.13"
-            TOXENV: py313-django60-djangorestframework317
-          # DRF 3.18
-          - python: "3.11"
-            TOXENV: py311-django52-djangorestframework318
-          - python: "3.12"
-            TOXENV: py312-django52-djangorestframework318-djangofilter261
-          - python: "3.13"
-            TOXENV: py313-django52-djangorestframework318
-          - python: "3.12"
-            TOXENV: py312-django60-djangorestframework318-djangofilter261
-          - python: "3.13"
-            TOXENV: py313-django60-djangorestframework318
-          # Django 6.1
-          - python: "3.12"
-            TOXENV: py312-django61-djangorestframework318-djangofilter261
-          - python: "3.13"
-            TOXENV: py313-django61-djangorestframework318
         include:
-          - env:
-              python: "3.13"
-              TOXENV: py313-django61-djangorestframework318
-            python-version: "3.13"
+          # DRF 3.14
+          - python-version: "3.11"
+            tox-env: py311-django42-djangorestframework314-djangofilter235
+          # DRF 3.15
+          - python-version: "3.11"
+            tox-env: py311-django50-djangorestframework315
+          - python-version: "3.12"
+            tox-env: py312-django50-djangorestframework315
+          - python-version: "3.13"
+            tox-env: py313-django50-djangorestframework315
+          - python-version: "3.11"
+            tox-env: py311-django51-djangorestframework315
+          - python-version: "3.12"
+            tox-env: py312-django51-djangorestframework315
+          - python-version: "3.13"
+            tox-env: py313-django51-djangorestframework315
+          - python-version: "3.11"
+            tox-env: py311-django52-djangorestframework315
+          - python-version: "3.12"
+            tox-env: py312-django52-djangorestframework315
+          - python-version: "3.13"
+            tox-env: py313-django52-djangorestframework315
+          # DRF 3.16
+          - python-version: "3.11"
+            tox-env: py311-django50-djangorestframework316
+          - python-version: "3.12"
+            tox-env: py312-django50-djangorestframework316
+          - python-version: "3.13"
+            tox-env: py313-django50-djangorestframework316
+          - python-version: "3.11"
+            tox-env: py311-django51-djangorestframework316
+          - python-version: "3.12"
+            tox-env: py312-django51-djangorestframework316
+          - python-version: "3.13"
+            tox-env: py313-django51-djangorestframework316
+          - python-version: "3.11"
+            tox-env: py311-django52-djangorestframework316
+          - python-version: "3.12"
+            tox-env: py312-django52-djangorestframework316
+          - python-version: "3.13"
+            tox-env: py313-django52-djangorestframework316
+          # DRF 3.17
+          - python-version: "3.11"
+            tox-env: py311-django50-djangorestframework317
+          - python-version: "3.12"
+            tox-env: py312-django50-djangorestframework317
+          - python-version: "3.13"
+            tox-env: py313-django50-djangorestframework317
+          - python-version: "3.11"
+            tox-env: py311-django51-djangorestframework317-djangofilter251
+          - python-version: "3.12"
+            tox-env: py312-django51-djangorestframework317
+          - python-version: "3.13"
+            tox-env: py313-django51-djangorestframework317
+          - python-version: "3.11"
+            tox-env: py311-django52-djangorestframework317
+          - python-version: "3.12"
+            tox-env: py312-django52-djangorestframework317
+          - python-version: "3.13"
+            tox-env: py313-django52-djangorestframework317
+          - python-version: "3.12"
+            tox-env: py312-django60-djangorestframework317
+          - python-version: "3.13"
+            tox-env: py313-django60-djangorestframework317
+          # DRF 3.18
+          - python-version: "3.11"
+            tox-env: py311-django52-djangorestframework318
+          - python-version: "3.12"
+            tox-env: py312-django52-djangorestframework318-djangofilter261
+          - python-version: "3.13"
+            tox-env: py313-django52-djangorestframework318
+          - python-version: "3.12"
+            tox-env: py312-django60-djangorestframework318-djangofilter261
+          - python-version: "3.13"
+            tox-env: py313-django60-djangorestframework318
+          # Django 6.1
+          - python-version: "3.12"
+            tox-env: py312-django61-djangorestframework318-djangofilter261
+          - python-version: "3.13"
             tox-env: py313-django61-djangorestframework318
             review_default: true
     steps:
@@ -134,17 +128,25 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
-      - name: Set up Python ${{ matrix.env.python }}
+      - name: Set up Python ${{ matrix.python-version }}
+        id: python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: ${{ matrix.env.python }}
-          cache: "pip"
-          cache-dependency-path: |
-            **/requirements*.txt
-            setup.py
-            tox.ini
-            install-ci-deps.sh
-            install-review-deps.py
+          python-version: ${{ matrix.python-version }}
+
+      - name: Identify runner image
+        id: platform
+        run: echo "image_os=$ImageOS" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pip downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pip
+          key: >-
+            ${{ format('{0}-{1}-{2}-pip-{3}-{4}', runner.os, runner.arch,
+                steps.platform.outputs.image_os, steps.python.outputs.python-version,
+                hashFiles('requirements-test.txt', 'requirements.txt', 'requirements-qa.txt', 'setup.py',
+                'install-ci-deps.sh', 'install-dev.sh')) }}
 
       - name: Install Dependencies
         id: deps
@@ -160,7 +162,7 @@ jobs:
         if: ${{ !cancelled() && steps.deps.conclusion == 'success' }}
         env:
           POSTGRES_HOST: localhost
-          TOXENV: ${{ matrix.env.TOXENV }}
+          TOXENV: ${{ matrix.tox-env }}
         run: ./runtests
 
       - name: Runner regression tests

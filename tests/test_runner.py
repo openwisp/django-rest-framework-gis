@@ -8,7 +8,10 @@ import runpy
 import subprocess
 import sys
 import unittest
+from pathlib import Path
 from unittest.mock import patch
+
+import yaml
 
 
 class TestRunner(unittest.TestCase):
@@ -58,14 +61,46 @@ class TestRunner(unittest.TestCase):
         environment = "py313-django61-djangorestframework318"
         config = {
             "env": {
-                environment: {"deps": ["Django~=6.1.0", "-r requirements-test.txt"]}
+                environment: {
+                    "deps": [
+                        "Django~=6.1.0",
+                        "djangorestframework~=3.18.0",
+                        "-r requirements-test.txt",
+                    ]
+                }
             }
         }
         with patch.dict(os.environ, {"TOXENV": environment}):
-            with patch("subprocess.check_output", return_value=json.dumps(config)):
+            with patch(
+                "subprocess.check_output", return_value=json.dumps(config)
+            ) as config_call:
                 with patch("subprocess.run") as install:
                     runpy.run_path("install-review-deps.py", run_name="__main__")
-        self.assertEqual(
-            install.call_args.args[0][-5:],
-            ["-e", ".", "Django~=6.1.0", "-r", "requirements-test.txt"],
+        config_call.assert_called_once_with(
+            ["tox", "config", "--format", "json", "-e", environment, "-k", "deps"],
+            text=True,
         )
+        install.assert_called_once_with(
+            [
+                sys.executable,
+                "-m",
+                "pip",
+                "install",
+                "-e",
+                ".",
+                "Django~=6.1.0",
+                "djangorestframework~=3.18.0",
+                "-r",
+                "requirements-test.txt",
+            ],
+            check=True,
+        )
+
+    def test_each_ci_matrix_row_has_review_runtime_and_tox_environment(self):
+        workflow = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())
+        rows = workflow["jobs"]["test"]["strategy"]["matrix"]["include"]
+        self.assertEqual(sum(row.get("review_default", False) for row in rows), 1)
+        for row in rows:
+            with self.subTest(environment=row["tox-env"]):
+                python_factor = "py" + row["python-version"].replace(".", "")
+                self.assertTrue(row["tox-env"].startswith(python_factor + "-"))
