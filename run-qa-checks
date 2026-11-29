@@ -2,3 +2,4 @@
 set -e
 
 openwisp-qa-check --skip-checkmigrations --skip-checkmakemigrations
+python -m unittest discover -s tests -p test_ci_workflow.py
