@@ -19,9 +19,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  test:
     name: Python==${{ matrix.env.python }} | ${{ matrix.env.TOXENV }}
     runs-on: ubuntu-24.04
+    env:
+      AI_REVIEW_SYSTEM_DEPS: "true"
+      AI_REVIEW_SERVICES: postgres
 
     services:
       postgres:
@@ -118,6 +121,13 @@ jobs:
             TOXENV: py312-django61-djangorestframework318-djangofilter261
           - python: "3.13"
             TOXENV: py313-django61-djangorestframework318
+        include:
+          - env:
+              python: "3.13"
+              TOXENV: py313-django61-djangorestframework318
+            python-version: "3.13"
+            tox-env: py313-django61-djangorestframework318
+            review_default: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -131,15 +141,16 @@ jobs:
           cache: "pip"
           cache-dependency-path: |
             **/requirements*.txt
+            setup.py
+            tox.ini
+            install-ci-deps.sh
+            install-review-deps.py
 
       - name: Install Dependencies
         id: deps
-        run: |
-          sudo apt -qq update
-          sudo apt -qq -y install binutils libproj-dev gdal-bin
-          pip install -U pip wheel setuptools
-          pip install -U -r requirements-test.txt
-          pip install tox docutils pygments twine
+        env:
+          TOXENV: ${{ matrix.tox-env }}
+        run: ./install-ci-deps.sh
 
       - name: QA checks
         run: |
@@ -150,10 +161,11 @@ jobs:
         env:
           POSTGRES_HOST: localhost
           TOXENV: ${{ matrix.env.TOXENV }}
-        run: |
-          tox -e "$TOXENV"
-          coverage combine
-          coverage xml
+        run: ./runtests
+
+      - name: Runner regression tests
+        if: ${{ !cancelled() && steps.deps.conclusion == 'success' }}
+        run: python -m unittest discover -s tests -p test_runner.py
 
       - name: Upload Coverage
         if: ${{ success() }}
@@ -166,7 +178,7 @@ jobs:
 
   coveralls:
     name: Finalize Coveralls report
-    needs: build
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Coveralls Finished
