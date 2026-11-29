@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Install dependencies selected by tox into the review environment."""
+"""Install the selected CI tox dependencies into the AI review environment.
+
+Focused review tests run outside tox, so they need the selected matrix
+dependencies installed in the review environment.
+"""
 
 import json
 import os

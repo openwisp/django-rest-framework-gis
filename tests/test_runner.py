@@ -25,7 +25,31 @@ class TestRunner(unittest.TestCase):
         self.assertEqual(exit_error.exception.code, 0)
         self.assertEqual(
             [call.args[0] for call in run.call_args_list],
-            [["tox"], ["coverage", "combine"], ["coverage", "xml"]],
+            [
+                ["tox"],
+                ["coverage", "combine"],
+                ["coverage", "xml"],
+                [
+                    sys.executable,
+                    "-m",
+                    "unittest",
+                    "discover",
+                    "-s",
+                    "tests",
+                    "-p",
+                    "test_runner.py",
+                ],
+                [
+                    sys.executable,
+                    "-m",
+                    "unittest",
+                    "discover",
+                    "-s",
+                    "tests",
+                    "-p",
+                    "test_ci_workflow.py",
+                ],
+            ],
         )
 
     def test_tox_failure_stops_coverage(self):
@@ -140,3 +164,34 @@ class TestRunner(unittest.TestCase):
             commands = log.read_text().splitlines()
             self.assertIn("-m pip install -U tox", commands)
             self.assertIn("install-review-deps.py", commands)
+
+    def test_focused_runner_regressions_use_the_single_entry_point(self):
+        for filename in ("test_runner.py", "test_ci_workflow.py"):
+            with self.subTest(filename=filename):
+                with patch.object(sys, "argv", ["runtests", f"tests/{filename}"]):
+                    with patch("subprocess.run") as run:
+                        with self.assertRaises(SystemExit) as exit_error:
+                            runpy.run_path("runtests", run_name="__main__")
+                self.assertEqual(exit_error.exception.code, 0)
+                run.assert_called_once_with(
+                    [
+                        sys.executable,
+                        "-m",
+                        "unittest",
+                        "discover",
+                        "-s",
+                        "tests",
+                        "-p",
+                        filename,
+                    ],
+                    check=True,
+                )
+
+    def test_regression_failure_stops_the_full_suite(self):
+        error = subprocess.CalledProcessError(1, ["unittest"])
+        with patch.object(sys, "argv", ["runtests"]):
+            with patch("subprocess.run", side_effect=[None, None, None, error]) as run:
+                with self.assertRaises(SystemExit) as exit_error:
+                    runpy.run_path("runtests", run_name="__main__")
+        self.assertEqual(exit_error.exception.code, 1)
+        self.assertEqual(run.call_count, 4)
