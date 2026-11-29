@@ -14,42 +14,33 @@ from openwisp_utils.test.runner import (
 
 
 def main():
-    regression_tests = ("test_runner.py", "test_ci_workflow.py")
-
-    def run_regression_test(filename):
-        subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "unittest",
-                "discover",
-                "-s",
-                "tests",
-                "-p",
-                filename,
-            ],
-            check=True,
-        )
-
+    extra_tests = {
+        "tests/test_runner.py": "test_runner",
+        "tests/test_ci_workflow.py": "test_ci_workflow",
+    }
     if len(sys.argv) == 1:
         try:
             # tox reads TOXENV from CI and selects the matching matrix environment.
             for command in (["tox"], ["coverage", "combine"], ["coverage", "xml"]):
                 subprocess.run(command, check=True)
-            for filename in regression_tests:
-                run_regression_test(filename)
+        except subprocess.CalledProcessError as error:
+            return error.returncode
+
+    if len(sys.argv) == 1 or (len(sys.argv) == 2 and sys.argv[1] in extra_tests):
+        selected = list(extra_tests.values())
+        if len(sys.argv) == 2:
+            selected = [extra_tests[sys.argv[1]]]
+        env = os.environ.copy()
+        env["PYTHONPATH"] = os.pathsep.join(
+            filter(None, ("tests", env.get("PYTHONPATH")))
+        )
+        try:
+            subprocess.run(
+                [sys.executable, "-m", "unittest", *selected], env=env, check=True
+            )
         except subprocess.CalledProcessError as error:
             return error.returncode
         return 0
-
-    if len(sys.argv) == 2:
-        for filename in regression_tests:
-            if sys.argv[1] == f"tests/{filename}":
-                try:
-                    run_regression_test(filename)
-                except subprocess.CalledProcessError as error:
-                    return error.returncode
-                return 0
 
     pattern = compile_test_label_pattern(
         module_roots=("django_restframework_gis_tests",),

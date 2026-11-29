@@ -29,26 +29,7 @@ class TestRunner(unittest.TestCase):
                 ["tox"],
                 ["coverage", "combine"],
                 ["coverage", "xml"],
-                [
-                    sys.executable,
-                    "-m",
-                    "unittest",
-                    "discover",
-                    "-s",
-                    "tests",
-                    "-p",
-                    "test_runner.py",
-                ],
-                [
-                    sys.executable,
-                    "-m",
-                    "unittest",
-                    "discover",
-                    "-s",
-                    "tests",
-                    "-p",
-                    "test_ci_workflow.py",
-                ],
+                [sys.executable, "-m", "unittest", "test_runner", "test_ci_workflow"],
             ],
         )
 
@@ -173,19 +154,11 @@ class TestRunner(unittest.TestCase):
                         with self.assertRaises(SystemExit) as exit_error:
                             runpy.run_path("runtests", run_name="__main__")
                 self.assertEqual(exit_error.exception.code, 0)
-                run.assert_called_once_with(
-                    [
-                        sys.executable,
-                        "-m",
-                        "unittest",
-                        "discover",
-                        "-s",
-                        "tests",
-                        "-p",
-                        filename,
-                    ],
-                    check=True,
+                self.assertEqual(
+                    run.call_args.args[0],
+                    [sys.executable, "-m", "unittest", filename.removesuffix(".py")],
                 )
+                self.assertTrue(run.call_args.kwargs["check"])
 
     def test_regression_failure_stops_the_full_suite(self):
         error = subprocess.CalledProcessError(1, ["unittest"])
