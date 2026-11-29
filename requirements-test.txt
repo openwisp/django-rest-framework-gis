@@ -6,3 +6,4 @@ django-filter>=23.5,<27.0
 contexttimer
 # QA checks
 openwisp-utils[qa] @ https://github.com/openwisp/openwisp-utils/archive/refs/heads/1.4.tar.gz
+PyYAML

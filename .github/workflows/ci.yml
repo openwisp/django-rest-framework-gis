@@ -175,7 +175,7 @@ jobs:
         with:
           parallel: true
           format: cobertura
-          flag-name: python-${{ matrix.env.env }}
+          flag-name: python-${{ matrix.tox-env }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
   coveralls:
