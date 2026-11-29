@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import yaml
+from openwisp_utils.test.runner import InvalidTestArgument
 
 
 class TestRunner(unittest.TestCase):
@@ -104,3 +105,18 @@ class TestRunner(unittest.TestCase):
             with self.subTest(environment=row["tox-env"]):
                 python_factor = "py" + row["python-version"].replace(".", "")
                 self.assertTrue(row["tox-env"].startswith(python_factor + "-"))
+
+    @patch.dict(os.environ)
+    def test_invalid_focused_target_stops_before_django_execution(self):
+        label = "django_restframework_gis_tests.test_fields.MissingTest"
+        with patch.object(sys, "path", sys.path.copy()):
+            with patch.object(sys, "argv", ["runtests", label]):
+                with patch("django.setup"), patch(
+                    "openwisp_utils.test.runner.validate_test_labels",
+                    side_effect=InvalidTestArgument("Unsupported test argument"),
+                ), patch("django.core.management.execute_from_command_line") as django:
+                    with contextlib.redirect_stderr(io.StringIO()):
+                        with self.assertRaises(SystemExit) as error:
+                            runpy.run_path("runtests", run_name="__main__")
+        self.assertEqual(error.exception.code, 2)
+        django.assert_not_called()
