@@ -137,4 +137,6 @@ class TestRunner(unittest.TestCase):
                 "CI_SYSTEM_DEPS_ONLY": "0",
             }
             subprocess.run(["bash", "install-ci-deps.sh"], env=env, check=True)
-            self.assertIn("-m pip install -U tox", log.read_text().splitlines())
+            commands = log.read_text().splitlines()
+            self.assertIn("-m pip install -U tox", commands)
+            self.assertIn("install-review-deps.py", commands)
