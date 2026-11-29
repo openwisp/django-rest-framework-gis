@@ -7,6 +7,7 @@ import os
 import runpy
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -120,3 +121,20 @@ class TestRunner(unittest.TestCase):
                             runpy.run_path("runtests", run_name="__main__")
         self.assertEqual(error.exception.code, 2)
         django.assert_not_called()
+
+    def test_installer_upgrades_tox_for_review_setup(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            log = root / "commands"
+            python = root / "python"
+            python.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$COMMAND_LOG"\n')
+            python.chmod(0o755)
+            env = {
+                **os.environ,
+                "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
+                "COMMAND_LOG": str(log),
+                "CI_SYSTEM_DEPS_READY": "1",
+                "CI_SYSTEM_DEPS_ONLY": "0",
+            }
+            subprocess.run(["bash", "install-ci-deps.sh"], env=env, check=True)
+            self.assertIn("-m pip install -U tox", log.read_text().splitlines())

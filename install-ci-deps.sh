@@ -11,7 +11,8 @@ if [ "${CI_SYSTEM_DEPS_ONLY:-0}" = 1 ]; then
 fi
 python -m pip install -U pip wheel setuptools
 python -m pip install -U -r requirements-test.txt
-python -m pip install tox docutils pygments twine
+python -m pip install -U tox
+python -m pip install docutils pygments twine
 if [ "${CI_SYSTEM_DEPS_READY:-0}" = 1 ]; then
   python install-review-deps.py
 fi
