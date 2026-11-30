@@ -701,23 +701,25 @@ contributing to the project:
 Using tox
 =========
 
-Install tox and the test requirements before running ``./runtests``:
-
-.. code-block:: bash
-
-    python -m pip install tox -r requirements-test.txt
-
-Run ``./runtests`` to execute the tox test environments.
+The recommended way to run the tests is by using
+`tox <https://tox.readthedocs.io/en/latest/>`__, which can be installed using
+`pip install tox`.
 
 You can use ``tox -l`` to list the available environments, and then e.g. use
 the following to run all tests with Python 3.13 and Django 6.0:
 
 .. code-block:: bash
 
-    TOXENV=py313-django60-djangorestframework317 ./runtests
+    tox -e py313-django60
 
 By default Django's test runner is used, but there is a variation of tox's
 envlist to use pytest (using the ``-pytest`` suffix).
+
+You can pass optional arguments to the test runner like this:
+
+.. code-block:: bash
+
+    tox -e py38-django42-pytest -- -k test_foo
 
 Running tests manually
 ======================
