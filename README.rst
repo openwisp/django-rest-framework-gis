@@ -734,6 +734,13 @@ Run a focused Django test module:
 
 To run the full test suite with tox, follow the instructions in `Using tox`_.
 
+To run tests in docker use
+
+.. code-block:: bash
+
+    docker-compose build
+    docker-compose run --rm test
+
 Running QA-checks
 =================
 
