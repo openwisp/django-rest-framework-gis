@@ -727,6 +727,20 @@ Running tests manually
 Please refer to the ``tox.ini`` file for reference/help in case you want to run
 tests manually / without tox.
 
+Install the project and test dependencies in your virtual environment:
+
+.. code-block:: bash
+
+    python -m pip install -e . -r requirements-test.txt
+
+Run a focused Django test module:
+
+.. code-block:: bash
+
+    ./runtests django_restframework_gis_tests.test_filters
+
+To run the full test suite with tox, follow the instructions in `Using tox`_.
+
 To run tests in docker use
 
 .. code-block:: bash

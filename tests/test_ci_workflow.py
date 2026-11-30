@@ -11,14 +11,14 @@ class CoverallsFlagsTest(unittest.TestCase):
     def test_each_matrix_job_has_a_unique_flag(self):
         workflow_path = Path(__file__).resolve().parents[1] / ".github/workflows/ci.yml"
         workflow = yaml.safe_load(workflow_path.read_text())
-        build = workflow["jobs"]["build"]
-        matrix = build["strategy"]["matrix"]["env"]
+        build = workflow["jobs"]["test"]
+        matrix = build["strategy"]["matrix"]["include"]
         self.assertTrue(matrix, "Coverage matrix must not be empty")
         upload = next(
             step for step in build["steps"] if step.get("name") == "Upload Coverage"
         )
         flag = upload["with"]["flag-name"]
-        expression = re.search(r"\$\{\{\s*matrix\.env\.(\w+)\s*\}\}", flag)
+        expression = re.search(r"\$\{\{\s*matrix\.([\w-]+)\s*\}\}", flag)
         self.assertIsNotNone(expression, "Coverage flag must reference a matrix entry")
         key = expression.group(1)
         self.assertTrue(
