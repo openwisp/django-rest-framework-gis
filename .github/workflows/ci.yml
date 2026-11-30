@@ -136,7 +136,23 @@ jobs:
 
       - name: Identify runner image
         id: platform
-        run: echo "image_os=$ImageOS" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "image_os=$ImageOS" >> "$GITHUB_OUTPUT"
+          echo "image_version=$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare APT cache
+        run: |
+          mkdir -p "$HOME/.cache/apt-ci/staging/partial"
+          printf 'Dir::Cache::archives "%s/";\nBinary::apt::APT::Keep-Downloaded-Packages "true";\n' \
+            "$HOME/.cache/apt-ci/staging" | sudo tee /etc/apt/apt.conf.d/99-openwisp-cache >/dev/null
+
+      - name: Cache APT downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/apt-ci/staging/*.deb
+          key: >-
+            ${{ format('apt-{0}-{1}-{2}-{3}-{4}-{5}', runner.os, runner.arch, steps.platform.outputs.image_os,
+                steps.platform.outputs.image_version, '', hashFiles('install-ci-deps.sh', 'install-dev.sh')) }}
 
       - name: Cache pip downloads
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
