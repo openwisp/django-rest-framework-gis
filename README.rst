@@ -701,8 +701,13 @@ contributing to the project:
 Using tox
 =========
 
-Run ``./runtests`` to execute the tox test environments. Tox can be installed
-using ``pip install tox``.
+Install tox and the test requirements before running ``./runtests``:
+
+.. code-block:: bash
+
+    python -m pip install tox -r requirements-test.txt
+
+Run ``./runtests`` to execute the tox test environments.
 
 You can use ``tox -l`` to list the available environments, and then e.g. use
 the following to run all tests with Python 3.13 and Django 6.0:
