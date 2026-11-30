@@ -73,3 +73,14 @@ class AptCacheTest(unittest.TestCase):
                 f'Dir::Cache::archives "{directory}/.cache/apt-ci/staging/";\n'
                 'Binary::apt::APT::Keep-Downloaded-Packages "true";\n',
             )
+
+
+class ComposeTest(unittest.TestCase):
+    def test_compose_uses_the_shared_test_entrypoint(self):
+        root = Path(__file__).resolve().parents[1]
+        compose = yaml.safe_load((root / "docker-compose.yml").read_text())
+        service = compose["services"]["test"]
+        self.assertIn("./runtests django_restframework_gis_tests", service["command"])
+        self.assertNotIn("manage.py test", service["command"])
+        self.assertIn("./runtests:/project/runtests", service["volumes"])
+        self.assertIn("./run-qa-checks:/project/run-qa-checks", service["volumes"])

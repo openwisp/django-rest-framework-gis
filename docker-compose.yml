@@ -15,7 +15,9 @@ services:
       - ./tests:/project/tests
       - ./README.rst:/project/README.rst
       - ./setup.py:/project/setup.py
-    command: sh -c "pip install -e . && python ./tests/manage.py test tests/django_restframework_gis_tests && ./run-qa-checks"
+      - ./runtests:/project/runtests
+      - ./run-qa-checks:/project/run-qa-checks
+    command: sh -c "pip install -e . && ./runtests django_restframework_gis_tests && ./run-qa-checks"
 
   postgres:
     image: postgis/postgis@sha256:d96be3a9c16d44e22d34d5c7b6e85be8875addf672672c6cd38171ea6055a94a # 15-3.4-alpine

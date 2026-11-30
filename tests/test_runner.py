@@ -168,3 +168,16 @@ class TestRunner(unittest.TestCase):
                     runpy.run_path("runtests", run_name="__main__")
         self.assertEqual(exit_error.exception.code, 1)
         self.assertEqual(run.call_count, 4)
+
+    @patch.dict(os.environ)
+    def test_test_package_uses_django(self):
+        label = "django_restframework_gis_tests"
+        with patch.object(sys, "path", sys.path.copy()):
+            with patch.object(sys, "argv", ["runtests", label]):
+                with patch("django.setup"), patch(
+                    "openwisp_utils.test.runner.validate_test_labels"
+                ), patch("django.core.management.execute_from_command_line") as django:
+                    with self.assertRaises(SystemExit) as exit_error:
+                        runpy.run_path("runtests", run_name="__main__")
+        self.assertEqual(exit_error.exception.code, 0)
+        self.assertEqual(django.call_args.args[0], ["runtests", "test", label])

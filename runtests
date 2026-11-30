@@ -44,7 +44,10 @@ def main():
 
     pattern = compile_test_label_pattern(
         module_roots=("django_restframework_gis_tests",),
-        exact_modules=("django_restframework_gis_tests.tests",),
+        exact_modules=(
+            "django_restframework_gis_tests",
+            "django_restframework_gis_tests.tests",
+        ),
     )
     try:
         labels, flags = parse_test_arguments(
