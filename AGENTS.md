@@ -60,6 +60,7 @@ If instructions conflict, repository config and CI workflows win first, docs nex
 - Keep helpers and classes used by only one test method inside that method. Promote them to class or module scope only when genuinely reused.
 - When changing GIS fields or serializers, add tests for GeoJSON input and output, validation failures, and affected geometry edge cases, including coordinate or SRID transformations. When changing filters, pagination, schema helpers, or tile names, test the changed public behavior and invalid or boundary input.
 - Keep tests quiet on success. When code under test writes to stdout or stderr, use `capture_stdout`, `capture_stderr`, or `capture_any_output` from `openwisp_utils.tests` and assert the expected output. Do not leave unasserted output, logs, or warnings in test runs.
+- Add CI dependencies to `./install-ci-deps.sh` and cache them. Keep cache inputs in sync with the installer and dependency files. Follow the shared structure and internal naming in `.github/workflows/ci.yml` so OpenWISP automation works across repositories.
 
 ## Django Rules
 
