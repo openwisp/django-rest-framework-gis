@@ -53,7 +53,7 @@ If instructions conflict, repository config and CI workflows win first, docs nex
 ## Testing and QA
 
 - When separate tests cover different cases of the same feature, share almost identical setup, and primarily vary in input or expected outcome, group them in one test method with `subTest`. Keep each subtest's setup explicit and independent, and retain separate test methods when cases exercise genuinely distinct behavior. Leave one blank line before each with `self.subTest(...)` statement only when a test method contains multiple such statements. Do not add a blank line for a single `subTest` statement inside a loop.
-- Use targeted tests while iterating, then run the documented full test command before considering the change complete.
+- For behavior changes, run the documented full test command at least once on the current branch before opening a pull request. After it passes, focused tests and QA are sufficient for subsequent changes, including during pull request review. Do not rerun the full suite locally for each iteration; require it in CI for the latest pull request changes.
 - Use `./runtests <pythonpath>` for focused Django tests and `./runtests` for the tox
   coverage suite. Set `TOXENV` to select a CI matrix environment.
 - Prefer in-process tests so coverage tools can measure changed code.
