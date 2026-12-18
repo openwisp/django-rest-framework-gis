@@ -1,7 +1,7 @@
 django-rest-framework-gis
 =========================
 
-|Build Status| |Coverage Status| |Requirements Status| |PyPI version| |PyPI downloads| |Black|
+|Build Status| |Coverage Status| |PyPI version| |PyPI downloads|
 
 Geographic add-ons for Django Rest Framework.
 
@@ -791,12 +791,7 @@ Contributing
    :target: https://github.com/openwisp/django-rest-framework-gis/actions/workflows/ci.yml
 .. |Coverage Status| image:: https://coveralls.io/repos/openwisp/django-rest-framework-gis/badge.svg
    :target: https://coveralls.io/r/openwisp/django-rest-framework-gis
-.. |Requirements Status| image:: https://img.shields.io/librariesio/release/github/openwisp/django-rest-framework-gis
-   :target: https://libraries.io/github/openwisp/django-rest-framework-gis#repository_dependencies
-   :alt: Dependency monitoring
 .. |PyPI version| image:: https://badge.fury.io/py/djangorestframework-gis.svg
-   :target: http://badge.fury.io/py/djangorestframework-gis
+   :target: https://pypi.org/project/djangorestframework-gis/
 .. |PyPI downloads| image:: https://pepy.tech/badge/djangorestframework-gis/month
    :target: https://pepy.tech/project/djangorestframework-gis
-.. |Black| image:: https://img.shields.io/badge/code%20style-black-000000.svg
-   :target: https://pypi.org/project/black/
