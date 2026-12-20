@@ -1,4 +1,5 @@
 import json
+import re
 from xml.etree import ElementTree
 
 from django.contrib.gis.geos import GEOSGeometry
@@ -11,8 +12,8 @@ class KMLRenderer(BaseRenderer):
     """
     Renders the GeoJSON output of ``GeoFeatureModelSerializer`` as KML.
 
-    Features become ``Placemark`` elements: the feature ``id`` becomes the
-    placemark id, the ``name_field`` property becomes its ``name`` and all
+    Features become ``Placemark`` elements with XML-safe IDs derived from
+    feature IDs. The ``name_field`` property becomes the ``name`` and all
     properties are kept in ``ExtendedData``. Top-level keys other than
     ``type`` and ``features`` (eg: pagination links or error details) are
     kept in the ``ExtendedData`` of the ``Document``.
@@ -27,6 +28,8 @@ class KMLRenderer(BaseRenderer):
         document = ElementTree.Element("Document")
         if data is None:
             data = {}
+        elif isinstance(data, list):
+            data = {"detail": data}
         if data.get("type") == "Feature":
             features = [data]
         else:
@@ -44,7 +47,11 @@ class KMLRenderer(BaseRenderer):
     def _placemark(self, feature):
         placemark = ElementTree.Element("Placemark")
         if feature.get("id") is not None:
-            placemark.set("id", str(feature["id"]))
+            feature_id = str(feature["id"])
+            if re.fullmatch(r"[A-Za-z0-9_.-]*", feature_id):
+                placemark.set("id", f"feature-{feature_id}")
+            else:
+                placemark.set("id", f"encoded-{feature_id.encode().hex()}")
         properties = feature.get("properties") or {}
         if properties.get(self.name_field) is not None:
             name = ElementTree.SubElement(placemark, "name")

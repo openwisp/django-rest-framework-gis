@@ -2,6 +2,7 @@ from xml.etree import ElementTree
 
 from django.test import TestCase
 from django.urls import reverse
+from rest_framework.exceptions import ValidationError
 
 from rest_framework_gis.renderers import KMLRenderer
 
@@ -45,7 +46,7 @@ class TestKMLRenderer(TestCase):
         placemarks = document.findall("kml:Placemark", NS)
         self.assertEqual(len(placemarks), 1)
         placemark = placemarks[0]
-        self.assertEqual(placemark.get("id"), "1")
+        self.assertEqual(placemark.get("id"), "feature-1")
         self.assertEqual(placemark.find("kml:name", NS).text, "l1")
         properties = _extended_data(placemark)
         self.assertEqual(properties["name"], "l1")
@@ -66,11 +67,24 @@ class TestKMLRenderer(TestCase):
                 {"id": 7, "type": "Feature", "geometry": point, "properties": {}}
             )
             placemark = document.find("kml:Placemark", NS)
-            self.assertEqual(placemark.get("id"), "7")
+            self.assertEqual(placemark.get("id"), "feature-7")
             self.assertIsNone(placemark.find("kml:name", NS))
             self.assertIsNone(placemark.find("kml:ExtendedData", NS))
             self.assertIsNotNone(placemark.find("kml:Point", NS))
             self.assertIsNone(document.find("kml:ExtendedData", NS))
+
+        with self.subTest("string IDs"):
+            ids = ["site-1", "site:1", "site 1"]
+            document = render(
+                {
+                    "type": "FeatureCollection",
+                    "features": [{"type": "Feature", "id": value} for value in ids],
+                }
+            )
+            placemarks = document.findall("kml:Placemark", NS)
+            self.assertEqual(len({p.get("id") for p in placemarks}), len(ids))
+            for placemark in placemarks:
+                self.assertRegex(placemark.get("id"), r"^[A-Za-z_][A-Za-z0-9_.-]*$")
 
         with self.subTest("null and empty geometries"):
             document = render(
@@ -119,4 +133,13 @@ class TestKMLRenderer(TestCase):
         with self.subTest("error response"):
             document = render({"detail": "Not found."})
             self.assertEqual(_extended_data(document), {"detail": "Not found."})
+            self.assertEqual(document.findall("kml:Placemark", NS), [])
+
+        with self.subTest("list of validation errors"):
+            errors = ValidationError(["Invalid location.", "Missing name."])
+            document = render(errors.detail)
+            self.assertEqual(
+                _extended_data(document),
+                {"detail": '["Invalid location.", "Missing name."]'},
+            )
             self.assertEqual(document.findall("kml:Placemark", NS), [])

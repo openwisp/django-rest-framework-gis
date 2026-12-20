@@ -501,7 +501,9 @@ Clients can then request KML with ``?format=kml`` or with the
 
 Each GeoJSON feature becomes a ``Placemark``:
 
-- the feature ``id`` becomes the placemark ``id`` attribute;
+- the renderer prefixes feature IDs with ``feature-`` (for example,
+  ``feature-1``). If an ID contains characters outside ``[A-Za-z0-9_.-]``,
+  the renderer uses ``encoded-`` followed by the ID's UTF-8 bytes in hex;
 - the ``name`` property becomes the placemark ``<name>``; to use a
   different property, subclass ``KMLRenderer`` and set ``name_field``;
 - all properties are kept in ``<ExtendedData>``;
@@ -509,7 +511,8 @@ Each GeoJSON feature becomes a ``Placemark``:
 
 Other top-level keys of the response, like the ``count``, ``next`` and
 ``previous`` keys added by ``GeoJsonPagination`` or error details, are kept
-in the ``<ExtendedData>`` of the ``<Document>``.
+in the ``<ExtendedData>`` of the ``<Document>``. A top-level list of
+validation errors is stored as a JSON array under ``detail``.
 
 KML coordinates are expected to be WGS84 longitude/latitude: if your
 geometries use a different SRID, use the ``transform`` option of
@@ -527,7 +530,7 @@ Example result (``?format=kml&page_size=1``):
           <Data name="next"><value>http://localhost:8000/kml/?format=kml&amp;page=2&amp;page_size=1</value></Data>
           <Data name="previous"><value /></Data>
         </ExtendedData>
-        <Placemark id="1">
+        <Placemark id="feature-1">
           <name>test</name>
           <ExtendedData>
             <Data name="name"><value>test</value></Data>
