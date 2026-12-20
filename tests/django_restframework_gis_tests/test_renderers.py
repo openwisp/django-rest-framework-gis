@@ -7,6 +7,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework_gis.renderers import KMLRenderer
 
 from .models import Location
+from .serializers import LocationGeoFeatureBboxSerializer
 
 NS = {"kml": "http://www.opengis.net/kml/2.2"}
 
@@ -72,6 +73,16 @@ class TestKMLRenderer(TestCase):
             self.assertIsNone(placemark.find("kml:ExtendedData", NS))
             self.assertIsNotNone(placemark.find("kml:Point", NS))
             self.assertIsNone(document.find("kml:ExtendedData", NS))
+
+        with self.subTest("single feature with an automatic bounding box"):
+            location = Location(id=7, name="Park", geometry="POINT (10 20)")
+            feature = LocationGeoFeatureBboxSerializer(location).data
+            feature["source"] = "survey"
+            document = render(feature)
+            self.assertEqual(
+                _extended_data(document),
+                {"bbox": "[10.0, 20.0, 10.0, 20.0]", "source": "survey"},
+            )
 
         with self.subTest("string IDs"):
             ids = ["site-1", "site:1", "site 1"]

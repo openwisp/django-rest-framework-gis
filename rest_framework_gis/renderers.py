@@ -14,9 +14,9 @@ class KMLRenderer(BaseRenderer):
 
     Features become ``Placemark`` elements with XML-safe IDs derived from
     feature IDs. The ``name_field`` property becomes the ``name`` and all
-    properties are kept in ``ExtendedData``. Top-level keys other than
-    ``type`` and ``features`` (eg: pagination links or error details) are
-    kept in the ``ExtendedData`` of the ``Document``.
+    properties are kept in ``ExtendedData``. Unmapped top-level keys such
+    as ``bbox`` and pagination links are kept in the ``ExtendedData`` of
+    the ``Document``.
     """
 
     media_type = "application/vnd.google-earth.kml+xml"
@@ -32,12 +32,13 @@ class KMLRenderer(BaseRenderer):
             data = {"detail": data}
         if data.get("type") == "Feature":
             features = [data]
+            mapped = ("type", "id", "geometry", "properties")
         else:
             features = data.get("features", [])
-            self._add_extended_data(
-                document,
-                {k: v for k, v in data.items() if k not in ("type", "features")},
-            )
+            mapped = ("type", "features")
+        self._add_extended_data(
+            document, {k: v for k, v in data.items() if k not in mapped}
+        )
         for feature in features:
             document.append(self._placemark(feature))
         root = ElementTree.Element("kml", xmlns=KML_NAMESPACE)
@@ -71,7 +72,7 @@ class KMLRenderer(BaseRenderer):
         for key, value in values.items():
             data = ElementTree.SubElement(extended_data, "Data", name=str(key))
             element = ElementTree.SubElement(data, "value")
-            if isinstance(value, (dict, list)):
+            if isinstance(value, (dict, list, tuple)):
                 element.text = json.dumps(value)
             elif value is not None:
                 element.text = str(value)

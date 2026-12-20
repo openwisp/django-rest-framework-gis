@@ -509,10 +509,10 @@ Each GeoJSON feature becomes a ``Placemark``:
 - all properties are kept in ``<ExtendedData>``;
 - null and empty geometries produce a placemark without geometry.
 
-Other top-level keys of the response, like the ``count``, ``next`` and
-``previous`` keys added by ``GeoJsonPagination`` or error details, are kept
-in the ``<ExtendedData>`` of the ``<Document>``. A top-level list of
-validation errors is stored as a JSON array under ``detail``.
+The ``<Document>`` keeps other top-level keys in ``<ExtendedData>``. These
+include the ``bbox`` of a single feature, pagination links and error
+details. A top-level list of validation errors is stored as a JSON array
+under ``detail``.
 
 KML coordinates are expected to be WGS84 longitude/latitude: if your
 geometries use a different SRID, use the ``transform`` option of
