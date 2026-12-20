@@ -472,6 +472,72 @@ Example result response (cut to one element only instead of 10):
     }
 
 
+Renderers
+---------
+
+KMLRenderer
+~~~~~~~~~~~
+
+Renders the output of ``GeoFeatureModelSerializer`` as `KML
+<https://developers.google.com/kml/documentation/kmlreference>`_ (media
+type ``application/vnd.google-earth.kml+xml``, format ``kml``).
+
+Code example:
+
+.. code-block:: python
+
+    from rest_framework.renderers import JSONRenderer
+    from rest_framework_gis.renderers import KMLRenderer
+
+    # --- other omitted imports --- #
+
+
+    class LocationList(generics.ListAPIView):
+        # -- other omitted view attributes --- #
+        renderer_classes = [JSONRenderer, KMLRenderer]
+
+Clients can then request KML with ``?format=kml`` or with the
+``Accept: application/vnd.google-earth.kml+xml`` header.
+
+Each GeoJSON feature becomes a ``Placemark``:
+
+- the feature ``id`` becomes the placemark ``id`` attribute;
+- the ``name`` property becomes the placemark ``<name>``; to use a
+  different property, subclass ``KMLRenderer`` and set ``name_field``;
+- all properties are kept in ``<ExtendedData>``;
+- null and empty geometries produce a placemark without geometry.
+
+Other top-level keys of the response, like the ``count``, ``next`` and
+``previous`` keys added by ``GeoJsonPagination`` or error details, are kept
+in the ``<ExtendedData>`` of the ``<Document>``.
+
+KML coordinates are expected to be WGS84 longitude/latitude: if your
+geometries use a different SRID, use the ``transform`` option of
+``GeometryField`` to convert them to ``4326``.
+
+Example result (``?format=kml&page_size=1``):
+
+.. code-block:: xml
+
+    <?xml version='1.0' encoding='utf-8'?>
+    <kml xmlns="http://www.opengis.net/kml/2.2">
+      <Document>
+        <ExtendedData>
+          <Data name="count"><value>25</value></Data>
+          <Data name="next"><value>http://localhost:8000/kml/?format=kml&amp;page=2&amp;page_size=1</value></Data>
+          <Data name="previous"><value /></Data>
+        </ExtendedData>
+        <Placemark id="1">
+          <name>test</name>
+          <ExtendedData>
+            <Data name="name"><value>test</value></Data>
+          </ExtendedData>
+          <Point><coordinates>42.0,50.0,0</coordinates></Point>
+        </Placemark>
+      </Document>
+    </kml>
+
+
 Filters
 -------
 

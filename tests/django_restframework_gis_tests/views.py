@@ -1,5 +1,6 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import generics
+from rest_framework.renderers import JSONRenderer
 
 from rest_framework_gis.filters import (
     DistanceToPointFilter,
@@ -10,6 +11,7 @@ from rest_framework_gis.filters import (
     TMSTileFilter,
 )
 from rest_framework_gis.pagination import GeoJsonPagination
+from rest_framework_gis.renderers import KMLRenderer
 
 from .models import (
     BoxedLocation,
@@ -74,6 +76,14 @@ class GeojsonLocationList(generics.ListCreateAPIView):
 
 
 geojson_location_list = GeojsonLocationList.as_view()
+
+
+class KMLLocationList(GeojsonLocationList):
+    queryset = Location.objects.order_by("id")
+    renderer_classes = [JSONRenderer, KMLRenderer]
+
+
+kml_location_list = KMLLocationList.as_view()
 
 
 class GeojsonLocationWritableIdList(generics.ListCreateAPIView):

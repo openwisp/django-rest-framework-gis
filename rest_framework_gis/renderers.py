@@ -1,0 +1,70 @@
+import json
+from xml.etree import ElementTree
+
+from django.contrib.gis.geos import GEOSGeometry
+from rest_framework.renderers import BaseRenderer
+
+KML_NAMESPACE = "http://www.opengis.net/kml/2.2"
+
+
+class KMLRenderer(BaseRenderer):
+    """
+    Renders the GeoJSON output of ``GeoFeatureModelSerializer`` as KML.
+
+    Features become ``Placemark`` elements: the feature ``id`` becomes the
+    placemark id, the ``name_field`` property becomes its ``name`` and all
+    properties are kept in ``ExtendedData``. Top-level keys other than
+    ``type`` and ``features`` (eg: pagination links or error details) are
+    kept in the ``ExtendedData`` of the ``Document``.
+    """
+
+    media_type = "application/vnd.google-earth.kml+xml"
+    format = "kml"
+    charset = "utf-8"
+    name_field = "name"
+
+    def render(self, data, accepted_media_type=None, renderer_context=None):
+        document = ElementTree.Element("Document")
+        if data is None:
+            data = {}
+        if data.get("type") == "Feature":
+            features = [data]
+        else:
+            features = data.get("features", [])
+            self._add_extended_data(
+                document,
+                {k: v for k, v in data.items() if k not in ("type", "features")},
+            )
+        for feature in features:
+            document.append(self._placemark(feature))
+        root = ElementTree.Element("kml", xmlns=KML_NAMESPACE)
+        root.append(document)
+        return ElementTree.tostring(root, encoding="utf-8", xml_declaration=True)
+
+    def _placemark(self, feature):
+        placemark = ElementTree.Element("Placemark")
+        if feature.get("id") is not None:
+            placemark.set("id", str(feature["id"]))
+        properties = feature.get("properties") or {}
+        if properties.get(self.name_field) is not None:
+            name = ElementTree.SubElement(placemark, "name")
+            name.text = str(properties[self.name_field])
+        self._add_extended_data(placemark, properties)
+        geometry = feature.get("geometry")
+        # empty geometries (eg: "POINT EMPTY") have no KML representation
+        if geometry and (geometry.get("coordinates") or geometry.get("geometries")):
+            kml = GEOSGeometry(json.dumps(geometry)).kml
+            placemark.append(ElementTree.fromstring(kml))
+        return placemark
+
+    def _add_extended_data(self, parent, values):
+        if not values:
+            return
+        extended_data = ElementTree.SubElement(parent, "ExtendedData")
+        for key, value in values.items():
+            data = ElementTree.SubElement(extended_data, "Data", name=str(key))
+            element = ElementTree.SubElement(data, "value")
+            if isinstance(value, (dict, list)):
+                element.text = json.dumps(value)
+            elif value is not None:
+                element.text = str(value)

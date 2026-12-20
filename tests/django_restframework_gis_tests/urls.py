@@ -7,6 +7,7 @@ urlpatterns = [
     path("<int:pk>", views.location_details, name="api_location_details"),
     # geojson
     path("geojson/", views.geojson_location_list, name="api_geojson_location_list"),
+    path("kml/", views.kml_location_list, name="api_kml_location_list"),
     path(
         "geojson_writable_id/",
         views.geojson_location_writable_id_list,
