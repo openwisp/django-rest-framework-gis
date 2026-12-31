@@ -4,7 +4,13 @@ Changelog
 Version 1.4.0 [unreleased]
 --------------------------
 
-Work in progress.
+Changes
+~~~~~~~
+
+Dependencies
+++++++++++++
+
+- Added support for Python ``3.14`` and ``3.15``.
 
 Version 1.3.0 [2026-09-01]
 --------------------------
